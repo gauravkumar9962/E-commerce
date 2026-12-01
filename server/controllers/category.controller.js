@@ -175,3 +175,136 @@ export async function getSubCategoriesCount(request, response) {
         });
     }
 }
+
+// get singal category
+export async function getCategory(request, response) {
+    try {
+        const category = await categoryModel.findById(request.params.id);
+
+        if (!category) {
+            response.status(500).json({
+                message: "The category with the given ID was not found.",
+                error: true,
+                success: false
+            });
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            category: category
+        })
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//Remove Image
+export async function removeImageFromCloudinary(request, response) {
+    const imgUrl = request.query.img;
+    const urlArr = imgUrl.split("/");
+    const image = urlArr[urlArr.length - 1];
+
+    const imageName = image.split(".")[0];
+
+    if (imageName) {
+        const res = await cloudinary.uploader.destroy(
+            imageName,
+            (error, result) => {
+
+            }
+        );
+
+        if (res) {
+            response.status(200).send(res);
+        }
+    }
+
+
+}
+
+//Remove category
+export async function deleteCategory(request, response) {
+    const category = await categoryModel.findById(request.params.id);
+    const images = category.images;
+    let img="";
+
+    for (img of images) {
+        const imgUrl = img;
+        const urlArr = imgUrl.split("/");
+        const image = urlArr[urlArr.length - 1];
+
+        const imageName = image.split(".")[0];
+
+        if (imageName) {
+            cloudinary.uploader.destroy(imageName, (error, result) => {
+
+            });
+        }
+    }
+
+    const subCategory = await categoryModel.find({
+        parentId: request.params.id
+    });
+
+    for (let i = 0; i < subCategory.length; i++) {
+        const thirdSubCategory = await categoryModel.find({
+            parentId: subCategory[i]._id
+        });
+
+        for (let i = 0; i < thirdSubCategory.length; i++) {
+            const deleteThiredSubCat = await categoryModel.findByIdAndDelete(thirdSubCategory[i]._id);
+        }
+
+        const deletedThirdSubCat = await categoryModel.findByIdAndDelete(subCategory[i]._id);
+    }
+
+    const deletedCat = await categoryModel.findByIdAndDelete(request.params.id);
+
+    if (!deletedCat) {
+        response.status(404).json({
+            message: "Category not found!",
+            success: false,
+            error: true
+        });
+    }
+
+    response.status(200).json({
+        success: true,
+        error: false,
+        message: "Category Deleted!"
+    });
+
+}
+
+export async function updateCategory(request, response) {
+
+    const category = await categoryModel.findByIdAndUpdate(request.params.id,{
+        name: request.body.name,
+        images: imageArr.length > 0 ? imageArr[0] : request.body.images,
+        parentId:request.body.parentId,
+        parentCatName: request.body.parentCatName
+    },
+        { new: true}
+    );
+
+    if (!category) {
+        return response.status(404).json({
+            message: "Category cannot be updated!",
+            success: false,
+            error: true
+        });
+    }
+
+    imageArr = [];
+
+    response.status(200).json({
+        error: false,
+        success: true,
+        category: category
+    })
+}
