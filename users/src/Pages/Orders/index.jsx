@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import AccountSidebar from "../../component/AccountSidebar";
 import Button from "@mui/material/Button";
-import { FaAngleDown, FaAngleUp } from "react-icons/fa6";
+import { FaAngleDown } from "react-icons/fa6";
 import Badge from "../../component/Badge";
+import { Collapse } from "react-collapse";
 
 const Orders = () => {
 
@@ -75,7 +76,7 @@ const Orders = () => {
                                             <Button className="!w-[35px] !h-[35px] !min-w-[35px] !rounded-full !bg-[#f1f1f1] mt-3!" onClick={() => isShowOrderdProduct(0)}>
 
                                                 {
-                                                    isOpenOrederdProduct === 0 ? <FaAngleUp className="text-[16px] text-[rgba(0,0,0,0.7)]" /> : <FaAngleDown className="text-[16px] text-[rgba(0,0,0,0.7)]" />
+                                                    <FaAngleDown className={`text-[16px] text-[rgba(0,0,0,0.7)] transition-all ${isOpenOrederdProduct === 0 ? 'rotate-180' : ''}`} />
                                                 }
 
                                             </Button>
@@ -114,84 +115,81 @@ const Orders = () => {
                                             </td>
                                         </tr>
 
-                                        {
-                                            isOpenOrederdProduct === 0 && (
-                                                <tr>
-                                                    <td colSpan={"6"}>
-                                                        <div className="relative overflow-x-auto mt-5!">
-                                                            <table className="w-full text-sm text-left rtl:text-right text-body">
-                                                                <thead className="text-xs text-body bg-gray-50 border-b rounded-base border-default">
-                                                                    <tr>
-                                                                        <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
-                                                                            Product ID
-                                                                        </th>
-                                                                        <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
-                                                                            Product Title
-                                                                        </th>
-                                                                        <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
-                                                                            Image
-                                                                        </th>
-                                                                        <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
-                                                                            Ouantity
-                                                                        </th>
-                                                                        <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
-                                                                            Price
-                                                                        </th>
-                                                                        <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
-                                                                            SubTotal
-                                                                        </th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    <tr className="bg-neutral-primary">
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            <span>e923ue83u3jc399c3</span>
-                                                                        </td>
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            <span>A shirt-pant with tie</span>
-                                                                        </td>
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            <img src="https://i.pinimg.com/736x/68/b3/44/68b344703a8d920e0b1a41a44227c289.jpg" className="w-[50px] h-[50px] object-cover rounded-md" />
-                                                                        </td>
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            1
-                                                                        </td>
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            $322
-                                                                        </td>
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            $322
-                                                                        </td>
-                                                                    </tr>
+                                        <tr>
+                                            <td colSpan={"10"}>
+                                                <Collapse isOpened={isOpenOrederdProduct === 0 ? true : false}>
+                                                    <div className="relative overflow-x-auto mt-5!">
+                                                        <table className="w-full text-sm text-left rtl:text-right text-body">
+                                                            <thead className="text-xs text-body bg-gray-50 border-b rounded-base border-default">
+                                                                <tr>
+                                                                    <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
+                                                                        Product ID
+                                                                    </th>
+                                                                    <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
+                                                                        Product Title
+                                                                    </th>
+                                                                    <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
+                                                                        Image
+                                                                    </th>
+                                                                    <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
+                                                                        Ouantity
+                                                                    </th>
+                                                                    <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
+                                                                        Price
+                                                                    </th>
+                                                                    <th scope="col" className="!px-6 !py-4 whitespace-nowrap">
+                                                                        SubTotal
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr className="bg-neutral-primary">
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        <span>e923ue83u3jc399c3</span>
+                                                                    </td>
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        <span>A shirt-pant with tie</span>
+                                                                    </td>
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        <img src="https://i.pinimg.com/736x/68/b3/44/68b344703a8d920e0b1a41a44227c289.jpg" className="w-[50px] h-[50px] object-cover rounded-md" />
+                                                                    </td>
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        1
+                                                                    </td>
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        $322
+                                                                    </td>
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        $322
+                                                                    </td>
+                                                                </tr>
 
-                                                                    <tr className="bg-neutral-primary">
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            <span>e923ue83u3jc399c3</span>
-                                                                        </td>
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            <span>A shirt-pant with tie</span>
-                                                                        </td>
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            <img src="https://i.pinimg.com/736x/68/b3/44/68b344703a8d920e0b1a41a44227c289.jpg" className="w-[50px] h-[50px] object-cover rounded-md" />
-                                                                        </td>
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            1
-                                                                        </td>
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            $322
-                                                                        </td>
-                                                                        <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
-                                                                            $322
-                                                                        </td>
-                                                                    </tr>
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            )
-                                        }
-
+                                                                <tr className="bg-neutral-primary">
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        <span>e923ue83u3jc399c3</span>
+                                                                    </td>
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        <span>A shirt-pant with tie</span>
+                                                                    </td>
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        <img src="https://i.pinimg.com/736x/68/b3/44/68b344703a8d920e0b1a41a44227c289.jpg" className="w-[50px] h-[50px] object-cover rounded-md" />
+                                                                    </td>
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        1
+                                                                    </td>
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        $322
+                                                                    </td>
+                                                                    <td className="!px-6 !py-4 font-[500] whitespace-nowrap">
+                                                                        $322
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </Collapse>
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
