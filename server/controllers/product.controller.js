@@ -102,3 +102,485 @@ export async function createProduct(request, response) {
         });
     }
 }
+
+//get all products
+export async function getAllProduct(request, response) {
+    try {
+
+        const page = parseInt(request.query.page) || 1;
+        const perPage = parseInt(request.query.perPage);
+        const totalPosts = await ProductModel.countDocuments();
+        const totalPages = Math.ceil(totalPosts / perPage);
+
+        if (page > totalPages) {
+            return response.status(404).json({
+                message: "Page not found",
+                success: false,
+                error: true
+            })
+        }
+
+        const products = await ProductModel.find().populate("category")
+            .skip((page - 1) * perPage).limit(perPage).exec();
+
+        if (!products) {
+            response.status(500).json({
+                error: true,
+                success: false
+            });
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            data: products,
+            totalPages: totalPages,
+            page: page
+        })
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//get all products By Category id
+export async function getAllProductByCatId(request, response) {
+    try {
+
+        const page = parseInt(request.query.page) || 1;
+        const perPage = parseInt(request.query.perPage) || 10000;
+        const totalPosts = await ProductModel.countDocuments();
+        const totalPages = Math.ceil(totalPosts / perPage);
+
+        if (page > totalPages) {
+            return response.status(404).json({
+                message: "Page not found",
+                success: false,
+                error: true
+            })
+        }
+
+        const products = await ProductModel.find({ catId: request.params.id }).populate("category")
+            .skip((page - 1) * perPage).limit(perPage).exec();
+
+        if (!products) {
+            response.status(500).json({
+                error: true,
+                success: false
+            });
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            data: products,
+            totalPages: totalPages,
+            page: page
+        })
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//get all products By Category name
+export async function getAllProductByCatName(request, response) {
+    try {
+
+        const page = parseInt(request.query.page) || 1;
+        const perPage = parseInt(request.query.perPage) || 10000;
+        const totalPosts = await ProductModel.countDocuments();
+        const totalPages = Math.ceil(totalPosts / perPage);
+
+        if (page > totalPages) {
+            return response.status(404).json({
+                message: "Page not found",
+                success: false,
+                error: true
+            })
+        }
+
+        const products = await ProductModel.find({ catName: request.query.catName }).populate("category")
+            .skip((page - 1) * perPage).limit(perPage).exec();
+
+        if (!products) {
+            response.status(500).json({
+                error: true,
+                success: false
+            });
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            data: products,
+            totalPages: totalPages,
+            page: page
+        })
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//get all products By sub Category id
+export async function getAllProductBySubCatId(request, response) {
+    try {
+
+        const page = parseInt(request.query.page) || 1;
+        const perPage = parseInt(request.query.perPage) || 10000;
+        const totalPosts = await ProductModel.countDocuments();
+        const totalPages = Math.ceil(totalPosts / perPage);
+
+        if (page > totalPages) {
+            return response.status(404).json({
+                message: "Page not found",
+                success: false,
+                error: true
+            })
+        }
+
+        const products = await ProductModel.find({ subCatId: request.params.id }).populate("category")
+            .skip((page - 1) * perPage).limit(perPage).exec();
+
+        if (!products) {
+            response.status(500).json({
+                error: true,
+                success: false
+            });
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            data: products,
+            totalPages: totalPages,
+            page: page
+        })
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//get all products By sub Category name
+export async function getAllProductBySubCatName(request, response) {
+    try {
+
+        const page = parseInt(request.query.page) || 1;
+        const perPage = parseInt(request.query.perPage) || 10000;
+        const totalPosts = await ProductModel.countDocuments();
+        const totalPages = Math.ceil(totalPosts / perPage);
+
+        if (page > totalPages) {
+            return response.status(404).json({
+                message: "Page not found",
+                success: false,
+                error: true
+            })
+        }
+
+        const products = await ProductModel.find({ subCat: request.query.subCat }).populate("category")
+            .skip((page - 1) * perPage).limit(perPage).exec();
+
+        if (!products) {
+            response.status(500).json({
+                error: true,
+                success: false
+            });
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            data: products,
+            totalPages: totalPages,
+            page: page
+        })
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//get all products By Third Level Cat id
+export async function getAllProductByThirdLevelCat(request, response) {
+    try {
+
+        const page = parseInt(request.query.page) || 1;
+        const perPage = parseInt(request.query.perPage) || 10000;
+        const totalPosts = await ProductModel.countDocuments();
+        const totalPages = Math.ceil(totalPosts / perPage);
+
+        if (page > totalPages) {
+            return response.status(404).json({
+                message: "Page not found",
+                success: false,
+                error: true
+            })
+        }
+
+        const products = await ProductModel.find({ thirdsubCatId: request.params.id }).populate("category")
+            .skip((page - 1) * perPage).limit(perPage).exec();
+
+        if (!products) {
+            response.status(500).json({
+                error: true,
+                success: false
+            });
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            data: products,
+            totalPages: totalPages,
+            page: page
+        })
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//get all products By Third Level Cat name
+export async function getAllProductByThirdLevelCatName(request, response) {
+    try {
+
+        const page = parseInt(request.query.page) || 1;
+        const perPage = parseInt(request.query.perPage) || 10000;
+        const totalPosts = await ProductModel.countDocuments();
+        const totalPages = Math.ceil(totalPosts / perPage);
+
+        if (page > totalPages) {
+            return response.status(404).json({
+                message: "Page not found",
+                success: false,
+                error: true
+            })
+        }
+
+        const products = await ProductModel.find({ thirdsubCat: request.query.thirdsubCat }).populate("category")
+            .skip((page - 1) * perPage).limit(perPage).exec();
+
+        if (!products) {
+            response.status(500).json({
+                error: true,
+                success: false
+            });
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            data: products,
+            totalPages: totalPages,
+            page: page
+        })
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//get all products By Price
+export async function getAllProductByPrice(request, response) {
+    let productList = [];
+
+    if (request.query.catId !== "" && request.query.catId !== undefined) {
+        const productListArr = await ProductModel.find({
+            catId: request.query.catId,
+        }).populate("category");
+
+        productList = productListArr;
+    }
+
+    if (request.query.subCatId !== "" && request.query.subCatId !== undefined) {
+        const productListArr = await ProductModel.find({
+            subCatId: request.query.subCatId,
+        }).populate("category");
+
+        productList = productListArr;
+    }
+
+    if (request.query.thirdsubCatId !== "" && request.query.thirdsubCatId !== undefined) {
+        const productListArr = await ProductModel.find({
+            thirdsubCatId: request.query.thirdsubCatId,
+        }).populate("category");
+
+        productList = productListArr;
+    }
+
+    const filteredProducts = productList.filter((product) => {
+        if (request.query.minPrice && product.price < parseInt(+request.query.minPrice)) {
+            return false;
+        }
+        if (request.query.maxPrice && product.price > parseInt(+request.query.maxPrice)) {
+            return false;
+        }
+        return true;
+    });
+
+    return response.status(200).json({
+        error: false,
+        success: true,
+        products: filteredProducts,
+        totalPages: 0,
+        page: 0,
+    });
+}
+
+//get all products By rating
+export async function getAllProductByRating(request, response) {
+    try {
+
+        const page = parseInt(request.query.page) || 1;
+        const perPage = parseInt(request.query.perPage) || 10000;
+        const totalPosts = await ProductModel.countDocuments();
+        const totalPages = Math.ceil(totalPosts / perPage);
+
+        if (page > totalPages) {
+            return response.status(404).json({
+                message: "Page not found",
+                success: false,
+                error: true
+            })
+        }
+
+        let products = [];
+
+        if (request.query.catId !== undefined) {
+
+            products = await ProductModel.find({
+                rating: request.query.rating,
+                catId: request.query.catId,
+            }).populate("category")
+                .skip((page - 1) * perPage)
+                .limit(perPage)
+                .exec();
+        }
+
+        if (request.query.subCatId !== undefined) {
+
+            products = await ProductModel.find({
+                rating: request.query.rating,
+                subCatId: request.query.subCatId,
+            }).populate("category")
+                .skip((page - 1) * perPage)
+                .limit(perPage)
+                .exec();
+        }
+
+        if (request.query.thirdsubCatId !== undefined) {
+
+            products = await ProductModel.find({
+                rating: request.query.rating,
+                thirdsubCatId: request.query.thirdsubCatId
+            }).populate("category")
+                .skip((page - 1) * perPage)
+                .limit(perPage)
+                .exec();
+        }
+
+        if (!products) {
+            response.status(500).json({
+                error: true,
+                success: false
+            });
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            data: products,
+            totalPages: totalPages,
+            page: page
+        })
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//get all products count
+export async function getAllProductCount(request, response) {
+    try {
+        const productsCount = await ProductModel.countDocuments();
+
+        if (!productsCount) {
+            response.status(500).json({
+                error: true,
+                success: false,
+            })
+        }
+
+        response.status(200).json({
+            error: false,
+            success: true,
+            productsCount: productsCount
+        })
+
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//get all features products
+export async function getAllFeaturedProduct(request, response) {
+    try {
+
+        const products = await ProductModel.find({ isFeatured: true }).populate("category");
+
+        if (!products) {
+            response.status(500).json({
+                error: true,
+                success: false
+            });
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            data: products,
+        })
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+// delete products
+export async function deleteProduct(request, response) {
+    
+}
