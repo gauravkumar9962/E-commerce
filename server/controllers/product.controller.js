@@ -582,5 +582,153 @@ export async function getAllFeaturedProduct(request, response) {
 
 // delete products
 export async function deleteProduct(request, response) {
-    
+    const product = await ProductModel.findById(request.params.id).populate("category");
+
+    if (!product) {
+        return response.status(404).json({
+            message: "Product not found",
+            error: true,
+            success: false,
+        })
+    }
+
+    const images = product.images;
+    let img = "";
+
+    for (img of images) {
+        const imgUrl = img;
+        const urlArr = imgUrl.split("/");
+        const image = urlArr[urlArr.length - 1];
+
+        const imageName = image.split(".")[0];
+
+        if (imageName) {
+            cloudinary.uploader.destroy(imageName, (error, result) => {
+
+            });
+        }
+    }
+
+    const deletedProduct = await ProductModel.findByIdAndDelete(request.params.id);
+
+    if (!deletedProduct) {
+        response.status(404).json({
+            message: "Product not deleted!",
+            error: true,
+            success: false
+        })
+    }
+
+    return response.status(200).json({
+        success: true,
+        error: false,
+        message: "product_deleted",
+    })
+}
+
+// get single products
+export async function getProduct(request, response) {
+    try {
+        const product = await ProductModel.findById(request.params.id).populate("category");
+
+        if (!product) {
+            return response.status(404)({
+                message: "product not found",
+                error: true,
+                success: false
+            })
+        }
+
+        return response.status(200).json({
+            error: false,
+            success: true,
+            Product: product
+        })
+
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//Remove Image
+export async function removeImageFromCloudinary(request, response) {
+    const imgUrl = request.query.img;
+    const urlArr = imgUrl.split("/");
+    const image = urlArr[urlArr.length - 1];
+
+    const imageName = image.split(".")[0];
+
+    if (imageName) {
+        const res = await cloudinary.uploader.destroy(
+            imageName,
+            (error, result) => {
+
+            }
+        );
+
+        if (res) {
+            response.status(200).send(res);
+        }
+    }
+
+
+}
+
+//update product
+export async function updateProduct(request, response) {
+    try {
+        const product = await ProductModel.findByIdAndUpdate(
+            request.params.id,
+            {
+                name: request.body.name,
+                description: request.body.description,
+                images: request.body.images,
+                brand: request.body.brand,
+                price: request.body.price,
+                oldPrice: request.body.oldPrice,
+                catName: request.body.catName,
+                catId: request.body.catId,
+                subCatId: request.body.subCatId,
+                subCat: request.body.subCat,
+                thirdsubCat: request.body.thirdsubCat,
+                thirdsubCatId: request.body.thirdsubCatId,
+                category: request.body.category,
+                countInStock: request.body.countInStock,
+                rating: request.body.rating,
+                isFeatured: request.body.isFeatured,
+                discount: request.body.discount,
+                productRam: request.body.productRam,
+                size: request.body.size,
+                productWeight: request.body.productWeight,
+                dateCreated: request.body.dateCreated,
+            },
+
+            { new: true }
+        );
+
+        if (!product) {
+            return response.status(404)({
+                message: "product can't be updated",
+                error: true,
+                success: false
+            })
+        }
+
+        return response.status(404)({
+            message: "product is updated",
+            error: false,
+            success: true
+        })
+
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
 }

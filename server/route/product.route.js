@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import auth from '../middlewares/auth.js';
 import upload from '../middlewares/multer.js';
-import { createProduct, getAllFeaturedProduct, getAllProduct, getAllProductByCatId, getAllProductByCatName, getAllProductByPrice, getAllProductByRating, getAllProductBySubCatId, getAllProductBySubCatName, getAllProductByThirdLevelCat, getAllProductByThirdLevelCatName, getAllProductCount, uploadImages } from '../controllers/product.controller.js'
+import { createProduct, deleteProduct, getAllFeaturedProduct, getAllProduct, getAllProductByCatId, getAllProductByCatName, getAllProductByPrice, getAllProductByRating, getAllProductBySubCatId, getAllProductBySubCatName, getAllProductByThirdLevelCat, getAllProductByThirdLevelCatName, getAllProductCount, getProduct, removeImageFromCloudinary, updateProduct, uploadImages } from '../controllers/product.controller.js'
 
 const productRouter = Router()
 
@@ -18,5 +18,9 @@ productRouter.get('/getAllProductByPrice', getAllProductByPrice);
 productRouter.get('/getAllProductByRating', getAllProductByRating);
 productRouter.get('/getAllProductCount', getAllProductCount);
 productRouter.get('/getAllFeaturedProduct', getAllFeaturedProduct);
+productRouter.delete('/:id', deleteProduct);
+productRouter.get('/:id', getProduct);
+productRouter.delete('/deleteImage', auth, removeImageFromCloudinary);
+productRouter.put('/updateProduct/:id', auth, updateProduct);
 
 export default productRouter;
