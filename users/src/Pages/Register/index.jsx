@@ -36,46 +36,45 @@ const Register = () => {
     const valideValue = Object.values(formFields).every(el => el);
 
     const handleSubmit = (e) => {
-
         e.preventDefault();
 
+        // 1. Validate FIRST (isLoading is still false, so CircularProgress won't run)
+        if (formFields.name.trim() === "") {
+            context.openAlertBox("error", "Please enter full name");
+            return;
+        }
+
+        if (formFields.email.trim() === "") {
+            context.openAlertBox("error", "Please enter email id");
+            return;
+        }
+
+        if (formFields.password.trim() === "") {
+            context.openAlertBox("error", "Please enter password");
+            return;
+        }
+
+        // 2. Start CircularProgress ONLY after validation succeeds
         setIsLoading(true);
 
-        if (formFields.name === "") {
-            context.openAlertBox("error", "Please enter full name")
-            return false;
-        }
-
-        if (formFields.email === "") {
-            context.openAlertBox("error", "Please enter email id")
-            return false;
-        }
-
-        if (formFields.password === "") {
-            context.openAlertBox("error", "Please enter password")
-            return false;
-        }
-
         postData("/api/user/register", formFields).then((res) => {
+            setIsLoading(false);
 
             if (res?.error !== true) {
-                setIsLoading(false);
                 context.openAlertBox("success", res?.message);
-                localStorage.setItem("userEmail",formFields.email);
+                localStorage.setItem("userEmail", formFields.email);
                 setFormFields({
                     name: "",
                     email: "",
                     password: ""
-                })
-                
-                history("/verify")
+                });
+                history("/verify");
             } else {
                 context.openAlertBox("error", res?.message);
-                setIsLoading(false);
             }
+        });
+    };
 
-        })
-    }
 
     return (
         <section className="section !py-10">
@@ -125,29 +124,31 @@ const Register = () => {
                                 onChange={onChangeInput}
                             />
 
-                            <Button className="!absolute !top-[10px] right-[10px] z-50 !w-[35px] h-[35px] !min-w-[35px] !rounded-full !text-black" onClick={() => { setIsPasswordShow(!isPasswordShow) }}>
-                                {
-                                    isPasswordShow === false ? <IoMdEye className="text-[20px]" /> : <IoMdEyeOff className="text-[20px]" />
-                                }
+                            <Button
+                                type="button"
+                                className="!absolute !top-[10px] right-[10px] z-50 !w-[35px] h-[35px] !min-w-[35px] !rounded-full !text-black"
+                                onClick={() => setIsPasswordShow(!isPasswordShow)}
+                            >
+                                {isPasswordShow === false ? <IoMdEye className="text-[20px]" /> : <IoMdEyeOff className="text-[20px]" />}
                             </Button>
+
                         </div>
 
+                        {/* Disable only while isLoading is true */}
                         <div className="flex items-center w-full !mt-5 !mb-3">
                             <Button
                                 type="submit"
-                                disabled={!valideValue}
+                                disabled={isLoading}
                                 className="btn-org btn-lg w-full flex gap-3"
                             >
-                                {
-                                    isLoading === true ? <CircularProgress className="text-white!" />
-                                        :
-                                        'Continue'
-                                }
-
-
+                                {isLoading === true ? (
+                                    <CircularProgress className="!text-white" size={24} />
+                                ) : (
+                                    'Continue'
+                                )}
                             </Button>
-
                         </div>
+
 
                         <p className="text-center">Already have an Account? <Link className="link text-[14px] text-[#ff5252] font-[600]" to='/login'>Login</Link></p>
 

@@ -1,4 +1,4 @@
-import { createContext, useState, React } from 'react'
+import { createContext, useState, React, useEffect } from 'react'
 import './App.css'
 import Header from './component/Header'
 import Footer from './component/Footer'
@@ -23,31 +23,48 @@ import Checkout from './Pages/Checkout'
 import MyAccount from './Pages/MyAccount'
 import MyList from './Pages/MyList'
 import Orders from './Pages/Orders'
+import { fetchDataFromApi } from './utils/api'
 
 const MyContext = createContext();
 
 function App() {
 
-    const [openProductDetailsModal, setOpenProductDetailsModal] = useState(false);
-    const [fullWidth] = useState(true);
-    const [maxWidth] = useState('lg');
-    const [isLogin, setIsLogin] = useState(false);
+  const [openProductDetailsModal, setOpenProductDetailsModal] = useState(false);
+  const [fullWidth] = useState(true);
+  const [maxWidth] = useState('lg');
+  const [isLogin, setIsLogin] = useState(false);
+  const [userData, setUserData] = useState(null);
 
-    const [openCartPanel, setOpenCartPanel] = useState(false);
+  const [openCartPanel, setOpenCartPanel] = useState(false);
 
-    const toggleCartPanel = (newOpen) => () => {
-      setOpenCartPanel(newOpen);
-    };
+  const toggleCartPanel = (newOpen) => () => {
+    setOpenCartPanel(newOpen);
+  };
 
   const handleCloseProductDetailsModal = () => {
     setOpenProductDetailsModal(false);
   };
 
-  const openAlertBox =(status, msg)=>{
-    if(status==="success"){
+  useEffect(() => {
+    const token = localStorage.getItem('accessToken');
+
+    if (token !== undefined && token !== null && token !== "") {
+      setIsLogin(true)
+
+      fetchDataFromApi(`/api/user/user-details?token=${token}`).then((res)=>{
+        console.log(res);
+        setUserData(res.data);
+      })
+    } else {
+      setIsLogin(false)
+    }
+  }, [isLogin]);
+
+  const openAlertBox = (status, msg) => {
+    if (status === "success") {
       toast.success(msg);
     }
-    if(status==="error"){
+    if (status === "error") {
       toast.error(msg);
     }
   }
@@ -60,35 +77,37 @@ function App() {
     openAlertBox,
     isLogin,
     setIsLogin,
+    setUserData,
+    userData,
   }
 
   return (
     <>
-    <BrowserRouter>
-    <MyContext.Provider value={values}>
-      <Header/>
-      <Routes>
-        <Route path={"/"} exact={true} element={<Home/>}/>
-        <Route path={"/productListing"} exact={true} element={<ProductListing/>}/>
-        <Route path={"/productDetails/:id"} exact={true} element={<ProductDetails/>}/>
-        <Route path={"/Login"} exact={true} element={<Login/>}/>
-        <Route path={"/register"} exact={true} element={<Register/>}/>
-        <Route path={"/cart"} exact={true} element={<CartPage/>}/>
-        <Route path={"/verify"} exact={true} element={<Verify/>}/>
-        <Route path={"/forget-password"} exact={true} element={<ForgetPassword/>}/>
-        <Route path={"/checkout"} exact={true} element={<Checkout/>}/>
-        <Route path={"/my-account"} exact={true} element={<MyAccount/>}/>
-        <Route path={"/my-list"} exact={true} element={<MyList/>}/>
-        <Route path={"/my-orders"} exact={true} element={<Orders/>}/>
-      </Routes>
-      <Footer/>
-      <CartPanel/>
-    </MyContext.Provider>
-    </BrowserRouter>
+      <BrowserRouter>
+        <MyContext.Provider value={values}>
+          <Header />
+          <Routes>
+            <Route path={"/"} exact={true} element={<Home />} />
+            <Route path={"/productListing"} exact={true} element={<ProductListing />} />
+            <Route path={"/productDetails/:id"} exact={true} element={<ProductDetails />} />
+            <Route path={"/Login"} exact={true} element={<Login />} />
+            <Route path={"/register"} exact={true} element={<Register />} />
+            <Route path={"/cart"} exact={true} element={<CartPage />} />
+            <Route path={"/verify"} exact={true} element={<Verify />} />
+            <Route path={"/forget-password"} exact={true} element={<ForgetPassword />} />
+            <Route path={"/checkout"} exact={true} element={<Checkout />} />
+            <Route path={"/my-account"} exact={true} element={<MyAccount />} />
+            <Route path={"/my-list"} exact={true} element={<MyList />} />
+            <Route path={"/my-orders"} exact={true} element={<Orders />} />
+          </Routes>
+          <Footer />
+          <CartPanel />
+        </MyContext.Provider>
+      </BrowserRouter>
 
-     <Toaster />
+      <Toaster />
 
-     <Dialog
+      <Dialog
         fullWidth={fullWidth}
         maxWidth={maxWidth}
         open={openProductDetailsModal}
@@ -100,22 +119,22 @@ function App() {
       >
         <DialogContent>
           <div className='flex items-center !w-full ProductDetailsModalContainer relative'>
-            <Button className='!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !text-[#000] absolute! !right-[0px] !bg-[#f1f1f1]' onClick={handleCloseProductDetailsModal}><IoCloseSharp className='text-[20px]'/></Button>
+            <Button className='!w-[40px] !h-[40px] !min-w-[40px] !rounded-full !text-[#000] absolute! !right-[0px] !bg-[#f1f1f1]' onClick={handleCloseProductDetailsModal}><IoCloseSharp className='text-[20px]' /></Button>
             <div className='col1 !w-[40%] !mr-[60px]'>
-              <ProductZoom/>
+              <ProductZoom />
             </div>
 
             <div className='col2 !w-[60%] !ml-[50px] productContent'>
-              <ProductDetailsComponent/>
+              <ProductDetailsComponent />
             </div>
           </div>
         </DialogContent>
       </Dialog>
 
-      
+
     </>
   )
 }
 
 export default App
-export {MyContext}
+export { MyContext }

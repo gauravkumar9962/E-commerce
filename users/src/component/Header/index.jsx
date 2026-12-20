@@ -17,6 +17,7 @@ import MenuItem from '@mui/material/MenuItem';
 import { IoBagCheckOutline } from "react-icons/io5";
 import { IoMdHeartEmpty } from "react-icons/io";
 import { IoIosLogOut } from "react-icons/io";
+import { fetchDataFromApi } from "../../utils/api";
 
 const Header = () => {
     const context = useContext(MyContext);
@@ -28,6 +29,18 @@ const Header = () => {
     const handleClose = () => {
         setAnchorEl(null);
     };
+    const logout = () => {
+        setAnchorEl(null);
+
+        fetchDataFromApi(`/api/user/logout?token=${localStorage.getItem('accessToken')}`, { withCredentials: true }).then((res) => {
+            console.log(res);
+            if (res?.error === false) {
+                context.setIsLogin(false);
+                localStorage.removeItem("accessToken");
+                localStorage.removeItem("refreshToken");
+            }
+        })
+    }
 
     return (
         <header className="bg-white">
@@ -84,7 +97,7 @@ const Header = () => {
                                             <div className="flex items-center justify-center w-[40px] h-[40px] min-w-[40px] rounded-full bg-[#f1f1f1]"><FaRegUser className=" text-[16px] text-[rgba(0,0,0,0.7)]" /></div>
 
                                             <div className="info flex flex-col !mb-0">
-                                                <h4 className="leading-3 text-[14px] text-[rgba(0,0,0,0.6)] font-[500] text-left justify-start">gaurav kumar</h4>
+                                                <h4 className="leading-3 text-[14px] text-[rgba(0,0,0,0.6)] font-[500] text-left justify-start">{context?.userData?.name}</h4>
                                             </div>
                                         </Button>
 
@@ -140,7 +153,7 @@ const Header = () => {
                                                     <IoMdHeartEmpty className="text-[18px]" /> <span className="text-[14px]">My List</span>
                                                 </MenuItem>
                                             </Link>
-                                            <MenuItem onClick={handleClose} className="flex gap-2">
+                                            <MenuItem onClick={logout} className="flex gap-2">
                                                 <IoIosLogOut className="text-[18px]" /> <span className="text-[14px]">Logout</span>
                                             </MenuItem>
                                         </Menu>
