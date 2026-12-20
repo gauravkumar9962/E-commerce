@@ -16,7 +16,7 @@ import Login from './Pages/Login'
 import Register from './Pages/Register'
 import CartPanel from './component/CartPanel'
 import CartPage from './Pages/Cart'
-import Verify from './component/Verify'
+import Verify from './Pages/Verify'
 import toast, { Toaster } from 'react-hot-toast';
 import ForgetPassword from './Pages/ForgetPassword'
 import Checkout from './Pages/Checkout'
@@ -28,11 +28,10 @@ const MyContext = createContext();
 
 function App() {
 
-    const notify = () => toast('Here is your toast.')
     const [openProductDetailsModal, setOpenProductDetailsModal] = useState(false);
     const [fullWidth] = useState(true);
     const [maxWidth] = useState('lg');
-    const [isLogin, setIsLogin] = useState(true);
+    const [isLogin, setIsLogin] = useState(false);
 
     const [openCartPanel, setOpenCartPanel] = useState(false);
 
@@ -60,7 +59,7 @@ function App() {
     openCartPanel,
     openAlertBox,
     isLogin,
-    setIsLogin
+    setIsLogin,
   }
 
   return (

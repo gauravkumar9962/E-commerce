@@ -1,11 +1,13 @@
 
-import React, { useState, useRef } from "react";
+import React, { useState, useContext, useRef } from "react";
 import "./OTPBox.css";
 import Button from "@mui/material/Button";
+import { MyContext } from "../../App";
 
-const OTPBox = () => {
+const OTPBox = ({onVerify}) => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const inputRefs = useRef([]);
+  const context = useContext(MyContext)
 
   const handleChange = (value, index) => {
     if (!/^\d?$/.test(value)) return;
@@ -62,11 +64,11 @@ const OTPBox = () => {
     const otpValue = otp.join("");
 
     if (otpValue.length !== 6) {
-      alert("Please enter complete 6-digit OTP");
+      context.openAlertBox("error", "Please enter complete 6-digit OTP")
       return;
     }
 
-    alert("OTP entered: " + otpValue);
+    onVerify(otpValue);
     // Send OTP to your backend for verification
   };
 
