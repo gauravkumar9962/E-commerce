@@ -419,7 +419,7 @@ export async function forgotPasswordController(request, response) {
 
             await sendEmailFun({
                 sendTo: email,
-                subject: "Verify email from Ecommerce App",
+                subject: "Verify otp from Ecommerce App",
                 text: "",
                 html: VerificationEmail(user.name, verifyCode)
             })
@@ -484,8 +484,8 @@ export async function verifyForgotPasswordOtp(request, response) {
 
         return response.status(200).json({
             message: "OTP Verified",
-            error: true,
-            success: false
+            error: false,
+            success: true
         })
 
     } catch (error) {

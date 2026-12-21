@@ -51,8 +51,7 @@ function App() {
     if (token !== undefined && token !== null && token !== "") {
       setIsLogin(true)
 
-      fetchDataFromApi(`/api/user/user-details?token=${token}`).then((res)=>{
-        console.log(res);
+      fetchDataFromApi(`/api/user/user-details?token=${token}`).then((res) => {
         setUserData(res.data);
       })
     } else {
@@ -60,12 +59,26 @@ function App() {
     }
   }, [isLogin]);
 
-  const openAlertBox = (status, msg) => {
+  const openAlertBox = (status, msg, options = {}) => {
     if (status === "success") {
       toast.success(msg);
     }
     if (status === "error") {
       toast.error(msg);
+    }
+    if (status === "promise") {
+    return toast.promise(
+      options.promise, // <-- Must be a valid Promise!
+      {
+        loading: msg || "Loading...",
+        success: (res) => {
+          return <b>{options.success || res?.message || "Success!"}</b>;
+        },
+        error: (err) => {
+          return <b>{options.error || err?.message || "Something went wrong!"}</b>;
+        },
+      
+      });
     }
   }
 

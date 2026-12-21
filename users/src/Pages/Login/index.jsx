@@ -21,8 +21,33 @@ const Login = () => {
     const history = useNavigate();
 
     const forgetPassword = () => {
-        context.openAlertBox("success", "OTP Send")
-        history("/verify");
+
+        if (formFields.email === "") {
+            context.openAlertBox("error", "Please enter email id");
+            return false;
+        } else {
+
+            localStorage.setItem("userEmail", formFields.email);
+
+            localStorage.setItem("actionTypeF", 'forget-password');
+
+            const forgetPasswordPromise = postData("/api/user/forget-password", {
+                email: formFields.email,
+            }).then((res) => {
+                if (res?.error === false) {
+                    history("/verify");
+
+                } else {
+                    context.openAlertBox("error", res?.message);
+                }
+            });
+            context.openAlertBox("promise", "Sending OTP...", {
+                promise: forgetPasswordPromise,
+                success: `OTP sent to ${formFields.email}`,
+                duration: 2000,
+            });
+        }
+
     }
 
     const onChangeInput = (e) => {

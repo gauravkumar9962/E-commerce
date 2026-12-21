@@ -12,18 +12,40 @@ const Verify = () => {
 
     const verifyOTP = (otp) => {
         // e.preventDefault();
-        postData("/api/user/verifyEmail", {
-            email: userEmail,
-            otp: otp
-        }).then((res) => {
-            if(res?.error===false){
-                context.openAlertBox("success", res?.message);
-                localStorage.removeItem("userEmail");
-                history("/login")
-            } else {
-                context.openAlertBox("error", res?.message)
-            }
-        })
+
+        const actionTypeF = localStorage.getItem("actionTypeF");
+        const actionTypeR = localStorage.getItem("actionTypeR");
+
+        if (actionTypeR === "register") {
+            postData("/api/user/verifyEmail", {
+                email: userEmail,
+                otp: otp
+            }).then((res) => {
+                if (res?.error === false) {
+                    context.openAlertBox("success", res?.message);
+                    localStorage.removeItem("userEmail");
+                    history("/login")
+                } else {
+                    context.openAlertBox("error", res?.message)
+                }
+            })
+            localStorage.removeItem("actionTypeR");
+        }
+
+        else if (actionTypeF === "forget-password") {
+            postData("/api/user/verify-forget-password-otp", {
+                email: userEmail,
+                otp: otp
+            }).then((res) => {
+                if (res?.error === false) {
+                    context.openAlertBox("success", res?.message);
+                    history("/forget-password")
+                } else {
+                    context.openAlertBox("error", res?.message)
+                }
+            })
+            localStorage.removeItem("actionTypeF");
+        }
     }
 
     return (

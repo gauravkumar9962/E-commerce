@@ -63,6 +63,7 @@ const Register = () => {
             if (res?.error !== true) {
                 context.openAlertBox("success", res?.message);
                 localStorage.setItem("userEmail", formFields.email);
+                localStorage.setItem("actionTypeR", 'register');
                 setFormFields({
                     name: "",
                     email: "",

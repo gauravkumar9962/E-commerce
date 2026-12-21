@@ -100,10 +100,6 @@ const OTPBox = ({onVerify}) => {
                 Verify
             </Button>
         </div>
-
-        <p className="resend">
-          Didn't receive OTP? <span>Resend OTP</span>
-        </p>
       </div>
     </div>
   );
