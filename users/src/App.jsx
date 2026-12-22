@@ -48,16 +48,25 @@ function App() {
   useEffect(() => {
     const token = localStorage.getItem('accessToken');
 
-    if (token !== undefined && token !== null && token !== "") {
-      setIsLogin(true)
-
-      fetchDataFromApi(`/api/user/user-details?token=${token}`).then((res) => {
-        setUserData(res.data);
-      })
+    if (token && token !== "undefined" && token !== "null") {
+      setIsLogin(true);
+      fetchDataFromApi(`/api/user/user-details`).then((res) => {
+        if (res?.error === true) {
+          // Clear storage if the token is expired or invalid
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          setIsLogin(false);
+        } else {
+          setUserData(res?.data);
+        }
+      });
     } else {
-      setIsLogin(false)
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      setIsLogin(false);
     }
   }, [isLogin]);
+
 
   const openAlertBox = (status, msg, options = {}) => {
     if (status === "success") {
@@ -67,18 +76,18 @@ function App() {
       toast.error(msg);
     }
     if (status === "promise") {
-    return toast.promise(
-      options.promise, // <-- Must be a valid Promise!
-      {
-        loading: msg || "Loading...",
-        success: (res) => {
-          return <b>{options.success || res?.message || "Success!"}</b>;
-        },
-        error: (err) => {
-          return <b>{options.error || err?.message || "Something went wrong!"}</b>;
-        },
-      
-      });
+      return toast.promise(
+        options.promise, // <-- Must be a valid Promise!
+        {
+          loading: msg || "Loading...",
+          success: (res) => {
+            return <b>{options.success || res?.message || "Success!"}</b>;
+          },
+          error: (err) => {
+            return <b>{options.error || err?.message || "Something went wrong!"}</b>;
+          },
+
+        });
     }
   }
 

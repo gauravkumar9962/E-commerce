@@ -1,5 +1,5 @@
-import React, { useContext, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Search from "../Search";
 import Stack from '@mui/material/Stack';
 import Badge from '@mui/material/Badge';
@@ -21,6 +21,7 @@ import { fetchDataFromApi } from "../../utils/api";
 
 const Header = () => {
     const context = useContext(MyContext);
+    const [previews, setPreviews] = useState([]);
     const [anchorEl, setAnchorEl] = useState(null);
     const open = Boolean(anchorEl);
     const handleClick = (event) => {
@@ -29,6 +30,14 @@ const Header = () => {
     const handleClose = () => {
         setAnchorEl(null);
     };
+    useEffect(() => {
+        const userAvatar = [];
+        if (context?.userData?.avatar !== "" && context?.userData?.avatar !== undefined) {
+            userAvatar.push(context?.userData?.avatar);
+            setPreviews(userAvatar);
+        }
+    }, [context?.userData])
+    const history = useNavigate();
     const logout = () => {
         setAnchorEl(null);
 
@@ -37,6 +46,7 @@ const Header = () => {
                 context.setIsLogin(false);
                 localStorage.removeItem("accessToken");
                 localStorage.removeItem("refreshToken");
+                history("/");
             }
         })
     }
@@ -93,7 +103,20 @@ const Header = () => {
                                 ) : (
                                     <>
                                         <Button className="myAccountWrap !text-[#000] flex items-center gap-3 cursor-pointer" onClick={handleClick}>
-                                            <div className="flex items-center justify-center w-[40px] h-[40px] min-w-[40px] rounded-full bg-[#f1f1f1]"><FaRegUser className=" text-[16px] text-[rgba(0,0,0,0.7)]" /></div>
+                                            <div className="flex items-center justify-center w-[40px] h-[40px] min-w-[40px] rounded-full bg-[#f1f1f1]">
+                                                <>
+                                                    {
+                                                        previews?.length !== 0 ? previews?.map((img, index) => {
+                                                            return (
+                                                                <img src={img}
+                                                                    key={index}
+                                                                    className="w-full! h-full! object-cover! rounded-full!" />
+                                                            )
+                                                        }) :
+                                                            <FaRegUser/>
+                                                    }
+                                                </>
+                                            </div>
 
                                             <div className="info flex flex-col !mb-0">
                                                 <h4 className="leading-3 text-[14px] text-[rgba(0,0,0,0.6)] font-[500] text-left justify-start">{context?.userData?.name}</h4>

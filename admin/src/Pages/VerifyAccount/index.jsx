@@ -4,8 +4,55 @@ import { Link, NavLink } from "react-router-dom";
 import { CgLogIn } from "react-icons/cg";
 import { FaRegUser } from "react-icons/fa6"
 import OTPBox from "../../Components/OTPBox";
+import { useContext } from "react";
+import { MyContext } from "../../App";
+import { postData } from "../../utils/api";
+import { useNavigate } from "react-router-dom";
 
 const VerifyAccount = () => {
+
+    const userEmail = localStorage.getItem("userEmail");
+
+    const history = useNavigate();
+    const context = useContext(MyContext)
+
+    const verifyOTP = (otp) => {
+        // e.preventDefault();
+
+        const actionTypeF = localStorage.getItem("actionTypeF");
+        const actionTypeR = localStorage.getItem("actionTypeR");
+
+        if (actionTypeR === "register") {
+            postData("/api/user/verifyEmail", {
+                email: userEmail,
+                otp: otp
+            }).then((res) => {
+                if (res?.error === false) {
+                    context.openAlertBox("success", res?.message);
+                    localStorage.removeItem("userEmail");
+                    history("/login")
+                } else {
+                    context.openAlertBox("error", res?.message)
+                }
+            })
+            localStorage.removeItem("actionTypeR");
+        }
+
+        else if (actionTypeF === "forget-password") {
+            postData("/api/user/verify-forget-password-otp", {
+                email: userEmail,
+                otp: otp
+            }).then((res) => {
+                if (res?.error === false) {
+                    context.openAlertBox("success", res?.message);
+                    history("/forget-password")
+                } else {
+                    context.openAlertBox("error", res?.message)
+                }
+            })
+            localStorage.removeItem("actionTypeF");
+        }
+    }
 
     return (
         <section className="w-full h-full fixed bg-white">
@@ -42,10 +89,10 @@ const VerifyAccount = () => {
                 <br />
 
                 <div className="flex justify-center">
-                    <span className="text-[15px] font-[500] flex items-center gap-2">OTP Send Top<p className="text-blue-500 font-bold">genshin@email.com</p></span>
+                    <span className="text-[15px] font-[500] flex items-center gap-2">OTP Send To<p className="text-blue-500 font-bold">{userEmail}</p></span>
                 </div>
 
-                <OTPBox />
+                <OTPBox onVerify={verifyOTP} />
 
             </div>
         </section>

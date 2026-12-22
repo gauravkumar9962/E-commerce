@@ -10,45 +10,44 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { postData } from "../../utils/api";
 
 const Login = () => {
-    const [isLoading, setIsLoading] = useState(false);
     const [isPasswordShow, setIsPasswordShow] = useState(false)
+    const [isLoading, setIsLoading] = useState(false);
     const [formFields, setFormFields] = useState({
         email: '',
         password: ''
     });
 
-    const context = useContext(MyContext);
     const history = useNavigate();
+    const context = useContext(MyContext);
 
     const forgetPassword = () => {
-
-        if (formFields.email === "") {
+        if (formFields.email.trim() === "") {
             context.openAlertBox("error", "Please enter email id");
-            return false;
-        } else {
-
-            localStorage.setItem("userEmail", formFields.email);
-
-            localStorage.setItem("actionTypeF", 'forget-password');
-
-            const forgetPasswordPromise = postData("/api/user/forget-password", {
-                email: formFields.email,
-            }).then((res) => {
-                if (res?.error === false) {
-                    history("/verify");
-
-                } else {
-                    context.openAlertBox("error", res?.message);
-                }
-            });
-            context.openAlertBox("promise", "Sending OTP...", {
-                promise: forgetPasswordPromise,
-                success: `OTP sent to ${formFields.email}`,
-                duration: 2000,
-            });
+            return;
         }
 
-    }
+        localStorage.setItem("userEmail", formFields.email);
+        localStorage.setItem("actionTypeF", "forget-password");
+
+        const forgetPasswordPromise = postData("/api/user/forget-password", {
+            email: formFields.email,
+        }).then((res) => {
+            if (res?.error === false) {
+                history("/verify");
+                return res; // Resolves the promise -> triggers ONLY the success toast
+            } else {
+                // Rejects the promise -> triggers ONLY the error toast
+                throw new Error(res?.message || "User not found");
+            }
+        });
+
+        context.openAlertBox("promise", "Sending OTP...", {
+            promise: forgetPasswordPromise,
+            success: `OTP sent to ${formFields.email}`,
+            error: ("user not found"), // Displays the exact backend error message
+            duration: 2000,
+        });
+    };
 
     const onChangeInput = (e) => {
         const { name, value } = e.target;
@@ -82,7 +81,7 @@ const Login = () => {
         postData("/api/user/login", formFields, { withCredentials: true }).then((res) => {
             setIsLoading(false);
 
-            if (res?.error !== true) {
+            if (res?.error !== true && res?.data?.accessToken) {
                 context.openAlertBox("success", res?.message);
                 setFormFields({
                     email: "",
@@ -94,6 +93,8 @@ const Login = () => {
 
                 context.setIsLogin(true);
                 history("/");
+                localStorage.removeItem("actionTypeF");
+                localStorage.removeItem("userEmail");
             } else {
                 context.openAlertBox("error", res?.message);
             }

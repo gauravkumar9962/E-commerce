@@ -27,6 +27,9 @@ import Orders from './Pages/Orders';
 import ForgetPassword from './Pages/ForgetPassword';
 import VerifyAccount from './Pages/VerifyAccount';
 import ChangePassword from './Pages/ChangePassword';
+import { useEffect } from 'react';
+import toast, { Toaster } from 'react-hot-toast';
+import { fetchDataFromApi } from '../src/utils/api';
 
 const Transition = forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
@@ -38,10 +41,48 @@ function App() {
 
   const [isSideBarOpen, setIsSideBarOpen] = useState(true);
   const [isLogin, setIsLogin] = useState(false);
+  const [userData, setUserData] = useState(null);
   const [isOpenFullScreenPanel, setIsOpenFullScreenPanel] = useState({
     open: false,
     model: ''
   });
+
+  useEffect(() => {
+    const token = localStorage.getItem('accessToken');
+
+    if (token !== undefined && token !== null && token !== "") {
+      setIsLogin(true)
+
+      fetchDataFromApi(`/api/user/user-details`).then((res) => {
+        setUserData(res.data);
+      })
+    } else {
+      setIsLogin(false)
+    }
+  }, [isLogin]);
+
+  const openAlertBox = (status, msg, options = {}) => {
+    if (status === "success") {
+      toast.success(msg);
+    }
+    if (status === "error") {
+      toast.error(msg);
+    }
+    if (status === "promise") {
+      return toast.promise(
+        options.promise, // <-- Must be a valid Promise!
+        {
+          loading: msg || "Loading...",
+          success: (res) => {
+            return <b>{options.success || res?.message || "Success!"}</b>;
+          },
+          error: (err) => {
+            return <b>{options.error || err?.message || "Something went wrong!"}</b>;
+          },
+
+        });
+    }
+  }
 
   const router = createBrowserRouter([
     {
@@ -230,7 +271,10 @@ function App() {
     isLogin,
     setIsLogin,
     isOpenFullScreenPanel,
-    setIsOpenFullScreenPanel
+    setIsOpenFullScreenPanel,
+    setUserData,
+    userData,
+    openAlertBox,
   };
 
   return (
@@ -268,6 +312,8 @@ function App() {
             {isOpenFullScreenPanel?.model === "Add Sub Category" && <AddSubCategory />}
           </List>
         </Dialog>
+
+        <Toaster />
 
       </MyContext.Provider>
     </>

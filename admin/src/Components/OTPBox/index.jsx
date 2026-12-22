@@ -1,11 +1,13 @@
 
-import React, { useState, useRef } from "react";
+import React, { useState, useContext, useRef } from "react";
 import "./OTPBox.css";
 import Button from "@mui/material/Button";
+import { MyContext } from "../../App";
 
-const OTPBox = () => {
+const OTPBox = ({onVerify}) => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const inputRefs = useRef([]);
+  const context = useContext(MyContext)
 
   const handleChange = (value, index) => {
     if (!/^\d?$/.test(value)) return;
@@ -62,11 +64,11 @@ const OTPBox = () => {
     const otpValue = otp.join("");
 
     if (otpValue.length !== 6) {
-      alert("Please enter complete 6-digit OTP");
+      context.openAlertBox("error", "Please enter complete 6-digit OTP")
       return;
     }
 
-    alert("OTP entered: " + otpValue);
+    onVerify(otpValue);
     // Send OTP to your backend for verification
   };
 
@@ -78,7 +80,6 @@ const OTPBox = () => {
         <div className="otp-inputs">
           {otp.map((digit, index) => (
             <input
-              className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               key={index}
               type="number"
               inputMode="numeric"
@@ -94,15 +95,11 @@ const OTPBox = () => {
           ))}
         </div>
 
-        <div className="flex items-center justify-center mt-5">
-          <Button type="submit" className="w-[320px] btn-blue btn-lg" onClick={handleVerify}>
-            Verify
-          </Button>
+       <div className="flex items-center justify-center !mt-5 !px-12">
+            <Button type="submit" className="w-full btn-blue btn-lg" onClick={handleVerify}>
+                Verify
+            </Button>
         </div>
-
-        <p className="resend">
-          Didn't receive OTP? <span>Resend OTP</span>
-        </p>
       </div>
     </div>
   );

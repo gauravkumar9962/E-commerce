@@ -12,6 +12,7 @@ import { AiOutlineLogout } from "react-icons/ai";
 import { MyContext } from '../../App';
 import { RiMenu2Line } from "react-icons/ri";
 import { Link } from "react-router-dom";
+import { fetchDataFromApi } from "../../utils/api";
 
 const StyledBadge = styled(Badge)(({ theme }) => ({
     "& .MuiBadge-badge": {
@@ -34,6 +35,18 @@ const Header = () => {
     };
 
     const context = useContext(MyContext);
+
+    const logout = () => {
+        setAnchorMyAcc(null);
+
+        fetchDataFromApi(`/api/user/logout?token=${localStorage.getItem('accessToken')}`, { withCredentials: true }).then((res) => {
+            if (res?.error === false) {
+                context.setIsLogin(false);
+                localStorage.removeItem("accessToken");
+                localStorage.removeItem("refreshToken");
+            }
+        })
+    }
 
     return (
         <header className={`w-full h-auto py-2! transition-all duration-300 ${context.isSideBarOpen === true ? 'pl-90!' : 'pl-5!'} pr-7! shadow-md bg-[#e7fff7] flex items-center justify-between`}>
@@ -100,8 +113,8 @@ const Header = () => {
                                             <img src="https://i.pinimg.com/736x/12/4c/4c/124c4c22dec815e2c4305497d690636f.jpg" className="w-full h-full object-cover" />
                                         </div>
                                         <div className="info">
-                                            <h3 className="text-[15px] font-[500] font-bold leading-5">Lucifer Jon</h3>
-                                            <p className="text-[13px] font-[400]">luciferjon@gmail.com</p>
+                                            <h3 className="text-[15px] font-[500] font-bold leading-5">{context?.userData?.name}</h3>
+                                            <p className="text-[13px] font-[400]">{context?.userData?.email}</p>
                                         </div>
                                     </div>
                                 </MenuItem>
@@ -112,7 +125,7 @@ const Header = () => {
                                     <LuUserRound /><span className="text-[14px]">Profile</span>
                                 </MenuItem>
 
-                                <MenuItem onClick={handleCloseMyAcc} className="flex items-center gap-3">
+                                <MenuItem onClick={logout} className="flex items-center gap-3">
                                     <AiOutlineLogout /><span className="text-[14px]">Logout</span>
                                 </MenuItem>
                             </Menu>
