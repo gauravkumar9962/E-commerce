@@ -88,7 +88,7 @@ const Header = () => {
                         <Link to={"/"}><img src="/amazon.png" /></Link>
                     </div>
 
-                    <div className="col2 w-[45%] !pl-13">
+                    <div className="col2 w-auto pl-15!">
                         <Search />
                     </div>
 

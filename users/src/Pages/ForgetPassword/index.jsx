@@ -80,7 +80,7 @@ const ForgetPassword = () => {
                         <div className="form-group w-full !mb-5 relative">
                             <TextField
                                 type={isPasswordShow === false ? 'password' : 'text'}
-                                id="confirm_password"
+                                id="newPassword"
                                 label="New Password"
                                 variant="outlined"
                                 className="w-full"
@@ -99,7 +99,7 @@ const ForgetPassword = () => {
                         <div className="form-group w-full relative">
                             <TextField
                                 type={isPasswordShow2 === false ? 'password' : 'text'}
-                                id="confirm_password"
+                                id="confirmpassword"
                                 label="Confirm Password"
                                 variant="outlined"
                                 className="w-full"

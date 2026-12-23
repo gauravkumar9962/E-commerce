@@ -72,10 +72,16 @@ const userSchema = mongoose.Schema({
         enum: ['ADMIN', "USER"],
         default: "USER"
     },
+    unverifiedExpireAt: {
+        type: Date,
+        default: () => new Date(Date.now() + 600000),
+        index: { expires: 0 }
+    },
+
 },
     { timestamps: true }
 )
 
-const UserModel = mongoose.model("User",userSchema);
+const UserModel = mongoose.model("User", userSchema);
 
 export default UserModel;

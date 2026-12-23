@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { forgotPasswordController, loginUserController, logoutController, refreshToken, registerUserController, removeImageFromCloudinary, resetPassword, updateUserDetails, userAvaterController, userDetails, verifyEmailController, verifyForgotPasswordOtp } from '../controllers/user.controller.js';
+import { forgotPasswordController, loginUserController, logoutController, refreshToken, registerUserController, removeImageFromCloudinary, resetPassword, updateUserDetails, userAvaterController, userDetails, userResetPassword, verifyEmailController, verifyForgotPasswordOtp } from '../controllers/user.controller.js';
 import auth from '../middlewares/auth.js';
 import upload from '../middlewares/multer.js';
 
@@ -15,6 +15,7 @@ userRouter.put('/:id', auth, updateUserDetails);
 userRouter.post('/forget-password', forgotPasswordController);
 userRouter.post('/verify-forget-password-otp', verifyForgotPasswordOtp);
 userRouter.post('/reset-password', resetPassword);
+userRouter.post('/user-reset-password', userResetPassword);
 userRouter.post('/refresh-token', refreshToken);
 userRouter.get('/user-details',auth, userDetails);
 

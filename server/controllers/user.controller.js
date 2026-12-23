@@ -102,6 +102,7 @@ export async function verifyEmailController(request, response) {
             user.verify_email = true;
             user.otp = null;
             user.otpExpires = null;
+            user.unverifiedExpireAt = null;
             await user.save();
             return response.status(200).json({ error: false, success: true, message: "Email verified successfully" });
         } else if (!isCodeValid) {
@@ -141,13 +142,6 @@ export async function loginUserController(request, response) {
             })
         }
 
-        if (user.verify_email !== true) {
-            return response.status(400).json({
-                message: "Verify your email first",
-                error: true,
-                success: false
-            })
-        }
 
         const checkPassword = await bcryptjs.compare(password, user.password);
 
@@ -159,10 +153,34 @@ export async function loginUserController(request, response) {
             })
         }
 
+        // 2. If email is not verified, generate a new OTP & extend TTL timer
+        if (user.verify_email !== true) {
+            const verifyCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+            user.otp = verifyCode;
+            user.otpExpires = Date.now() + 600000; // 10 minutes
+            user.unverifiedExpireAt = new Date(Date.now() + 600000); // Reset auto-delete timer
+            await user.save();
+
+            await sendEmailFun({
+                sendTo: email,
+                subject: "Verify email from Ecommerce App",
+                text: "",
+                html: VerificationEmail(user.name, verifyCode)
+            });
+
+            return response.status(200).json({
+                message: "Email not verified. A new OTP has been sent to your email.",
+                error: false,
+                success: true,
+                isUnverified: true // Flag for frontend redirect
+            });
+        }
+
         const accessToken = await generatedAccessToken(user._id);
         const refreshToken = await generatedRefreshToken(user._id);
 
-        const updateUser = await UserModel.findByIdAndUpdate(user?._id, {
+        await UserModel.findByIdAndUpdate(user?._id, {
             last_login_date: new Date()
         })
 
@@ -178,6 +196,7 @@ export async function loginUserController(request, response) {
             message: "Login successfully",
             error: false,
             success: true,
+            isUnverified: false,
             data: {
                 accessToken,
                 refreshToken
@@ -384,11 +403,11 @@ export async function updateUserDetails(request, response) {
             error: false,
             success: true,
             user: {
-                name:updateUser?.name,
-                _id:updateUser?._id,
-                email:updateUser?.email,
-                mobile:updateUser?.mobile,
-                avatar:updateUser?.avatar
+                name: updateUser?.name,
+                _id: updateUser?._id,
+                email: updateUser?.email,
+                mobile: updateUser?.mobile,
+                avatar: updateUser?.avatar
             }
         })
     } catch (error) {
@@ -510,7 +529,9 @@ export async function resetPassword(request, response) {
 
         if (!email || !newPassword || !confirmPassword) {
             return response.status(400).json({
-                message: "Provide required fields email, password, confirmpassword"
+                message: "Provide required fields email, password, confirmpassword",
+                error: true,
+                success: false
             })
         }
 
@@ -519,6 +540,68 @@ export async function resetPassword(request, response) {
         if (!user) {
             return response.status(400).json({
                 message: "Email is not available",
+                error: true,
+                success: false
+            })
+        }
+
+        if (newPassword !== confirmPassword) {
+            return response.status(400).json({
+                message: "password and confirmpassword must be same.",
+                error: true,
+                success: false
+            })
+        }
+
+        const salt = await bcryptjs.genSalt(10);
+        const hashPassword = await bcryptjs.hash(newPassword, salt);
+
+        user.password = hashPassword;
+        await user.save();
+
+        return response.json({
+            message: "Password update successfully.",
+            error: false,
+            success: true
+        })
+
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+//User Reset password
+export async function userResetPassword(request, response) {
+    try {
+        const { email, oldPassword, newPassword, confirmPassword } = request.body;
+
+        if (!email || !newPassword || !confirmPassword) {
+            return response.status(400).json({
+                message: "Provide required fields email, password, confirmpassword",
+                error: true,
+                success: false
+            })
+        }
+
+        const user = await UserModel.findOne({ email });
+
+        if (!user) {
+            return response.status(400).json({
+                message: "Email is not available",
+                error: true,
+                success: false
+            })
+        }
+
+        const checkPassword = await bcryptjs.compare(oldPassword, user.password);
+
+        if (!checkPassword) {
+            return response.status(400).json({
+                message: "Entered Old Password Wrong",
                 error: true,
                 success: false
             })
@@ -614,7 +697,7 @@ export async function userDetails(request, response) {
 
         return response.json({
             message: "User details.",
-            data : user,
+            data: user,
             error: false,
             success: true
         })
