@@ -89,7 +89,18 @@ const Login = () => {
         postData("/api/user/login", formFields, { withCredentials: true }).then((res) => {
             setIsLoading(false);
 
-            if (res?.error !== true) {
+            if (res?.isUnverified === true && res?.error !== true) {
+                localStorage.setItem("userEmail", formFields.email);
+                context.openAlertBox("success", res?.message, { duration: 5000 });
+                setFormFields({
+                    email: "",
+                    password: ""
+                });
+                context.setIsLogin(true);
+                history("/verify-account");
+            }
+
+            else if (res?.error !== true && res?.data?.accessToken && res?.isUnverified === false) {
                 context.openAlertBox("success", res?.message);
                 setFormFields({
                     email: "",
@@ -100,9 +111,9 @@ const Login = () => {
                 localStorage.setItem("refreshToken", res?.data?.refreshToken);
 
                 context.setIsLogin(true);
+                history("/");
                 localStorage.removeItem("actionTypeF");
                 localStorage.removeItem("userEmail");
-                history("/");
             } else {
                 context.openAlertBox("error", res?.message);
             }

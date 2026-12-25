@@ -43,10 +43,11 @@ const Header = () => {
 
         fetchDataFromApi(`/api/user/logout?token=${localStorage.getItem('accessToken')}`, { withCredentials: true }).then((res) => {
             if (res?.error === false) {
+                context.openAlertBox("error", "You haven't login")
                 context.setIsLogin(false);
+                history("/login");
                 localStorage.removeItem("accessToken");
                 localStorage.removeItem("refreshToken");
-                history("/");
             }
         })
     }
@@ -103,7 +104,7 @@ const Header = () => {
                                 ) : (
                                     <>
                                         <Button className="myAccountWrap !text-[#000] flex items-center gap-3 cursor-pointer" onClick={handleClick}>
-                                            <div className="flex items-center justify-center w-[40px] h-[40px] min-w-[40px] rounded-full bg-[#f1f1f1]">
+                                            <div className="flex items-center justify-center w-[40px] h-[40px] min-w-[40px] rounded-full bg-[#f1f1f1] border border-black">
                                                 <>
                                                     {
                                                         previews?.length !== 0 ? previews?.map((img, index) => {
@@ -113,7 +114,7 @@ const Header = () => {
                                                                     className="w-full! h-full! object-cover! rounded-full!" />
                                                             )
                                                         }) :
-                                                            <FaRegUser/>
+                                                            <FaRegUser />
                                                     }
                                                 </>
                                             </div>

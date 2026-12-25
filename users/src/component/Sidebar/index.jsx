@@ -6,7 +6,6 @@ import { Collapse } from 'react-collapse';
 import Button from "@mui/material/Button";
 import { IoIosArrowDown } from "react-icons/io";
 import { IoIosArrowUp } from "react-icons/io";
-import { RangeSlider } from 'react-range-slider-input';
 import SliderPackage from "react-range-slider-input";
 import "react-range-slider-input/dist/style.css";
 import Rating from '@mui/material/Rating';

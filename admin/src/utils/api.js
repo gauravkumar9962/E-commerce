@@ -40,3 +40,31 @@ export const fetchDataFromApi = async (url) => {
         return error;
     }
 }
+
+export const uploadImage = async ( url, updateData ) => {
+    const params = {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+                'Content-Type': 'multipart/form-data',
+            },
+        }
+        var resopnse;
+        await axios.put(apiUrl + url, updateData, params).then((res)=>{
+            resopnse = res;
+        })
+        return resopnse;
+}
+
+export const editData = async ( url, updateData ) => {
+    const params = {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+                'Content-Type': 'application/json',
+            },
+        }
+        var resopnse;
+        await axios.put(apiUrl + url, updateData, params).then((res)=>{
+            resopnse = res;
+        })
+        return resopnse;
+}

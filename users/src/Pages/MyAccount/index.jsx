@@ -7,7 +7,14 @@ import { useNavigate } from "react-router-dom";
 import { editData, postData } from "../../utils/api";
 import CircularProgress from "@mui/material/CircularProgress";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import Collapse from "@mui/material/Collapse";
+import { PhoneInput } from 'react-international-phone';
+import 'react-international-phone/style.css';
+
+const getBrowserCountry = () => {
+    const locale = navigator.language || 'en-IN'; // e.g., "ja-JP" or "en-US"
+    const parts = locale.split('-');
+    return parts.length > 1 ? parts[1].toLowerCase() : 'us';
+};
 
 const MyAccount = () => {
 
@@ -16,11 +23,11 @@ const MyAccount = () => {
     const [isPasswordShow, setIsPasswordShow] = useState(false)
     const [isPasswordShow2, setIsPasswordShow2] = useState(false)
     const [isPasswordShow3, setIsPasswordShow3] = useState(false)
+    const [phone, setPhone] = useState('');
     const token = localStorage.getItem("accessToken");
     const [userId, setUserId] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [isLoading2, setIsLoading2] = useState(false);
-    const [isChangePasswordFormShow, setIsChangePasswordFormShow] = useState(false);
     const [formFields, setFormFields] = useState({
         name: '',
         email: '',
@@ -34,7 +41,7 @@ const MyAccount = () => {
     });
 
     useEffect(() => {
-        if (!token || token === "null" || token === "undefined") {
+        if (!token || token === null || token === undefined) {
 
             context.openAlertBox("error", "You haven't login")
             history("/login");
@@ -53,6 +60,8 @@ const MyAccount = () => {
                 ...prev,
                 email: context?.userData?.email || '',
             }));
+            const Ph = `${context?.userData?.mobile}`;
+            setPhone(Ph);
         }
     }, [context?.userData])
 
@@ -86,19 +95,21 @@ const MyAccount = () => {
 
         // Case 1: User ALREADY had a phone number saved, and cleared the box
         // Keep their existing number so it isn't wiped from the database
-        if (existingMobile !== "" && currentMobile === "") {
-            context.openAlertBox("error", "Phone number cannot be empty. Keeping your saved number.");
-            setFormFields((prev) => ({ ...prev, mobile: existingMobile }));
-            return; // Stops here -> prevents double toast & prevents overwriting DB
-        }
+        const isEmptyPhone = currentMobile === "" || currentMobile === "+";
 
+        if (existingMobile !== "" && isEmptyPhone) {
+            context.openAlertBox("error", "Phone number cannot be empty. Keeping your saved number.");
+            setPhone(existingMobile);
+            setFormFields((prev) => ({ ...prev, mobile: existingMobile }));
+            return;
+        }
         // Build payload: omit 'mobile' if user never had one and left it empty
         const payload = {
             name: formFields.name.trim(),
             email: formFields.email,
         };
 
-        if (currentMobile !== "") {
+        if (!isEmptyPhone) {
             payload.mobile = currentMobile;
         }
 
@@ -196,17 +207,17 @@ const MyAccount = () => {
 
                             <div className="flex items-center gap-5 !mt-5">
                                 <div className="w-[100%]">
-                                    <TextField
-                                        type="mobile"
-                                        id="mobile"
-                                        label="Phone No.."
-                                        variant="outlined"
-                                        size="small"
-                                        className="w-full"
-                                        name="mobile"
-                                        value={formFields.mobile}
+                                    <PhoneInput
+                                        defaultCountry={getBrowserCountry()}
+                                        value={phone}
                                         disabled={isLoading === true ? true : false}
-                                        onChange={onChangeInput} />
+                                        onChange={(phone) => {
+                                            setFormFields((prev) => ({
+                                                ...prev,
+                                                mobile: phone,
+                                            }));
+                                        }}
+                                    />
                                 </div>
                             </div>
 
@@ -228,7 +239,7 @@ const MyAccount = () => {
                         </form>
                     </div>
 
-                    
+
                     <div className="card bg-white !p-5 shadow-md rounded-md">
                         <h2 className="pb-3!">Change Password</h2>
                         <hr />
@@ -309,7 +320,7 @@ const MyAccount = () => {
                             </div>
                         </form>
                     </div>
-                    
+
 
                 </div>
             </div>

@@ -30,6 +30,8 @@ import ChangePassword from './Pages/ChangePassword';
 import { useEffect } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import { fetchDataFromApi } from '../src/utils/api';
+import Profile from './Pages/Profile';
+import AddAddress from './Pages/Address/addAddresss';
 
 const Transition = forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
@@ -50,15 +52,37 @@ function App() {
   useEffect(() => {
     const token = localStorage.getItem('accessToken');
 
-    if (token !== undefined && token !== null && token !== "") {
-      setIsLogin(true)
+    const handleSessionExpired = () => {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      setIsLogin(false);
+      setUserData(null);
+      openAlertBox("error", "Your session is over, please login again");
 
-      fetchDataFromApi(`/api/user/user-details`).then((res) => {
-        setUserData(res.data);
-      })
-    } else {
-      setIsLogin(false)
+      setTimeout(() => {
+        window.location.href = "/login";
+      }, 1500); // gives the alert time to show before redirecting
+    };
+
+    if (token && token !== "undefined" && token !== "null" && token !== "") {
+      setIsLogin(true);
+
+      fetchDataFromApi(`/api/user/user-details`)
+        .then((res) => {
+          const errorData = res?.response?.data || res;
+
+          if (
+            errorData?.error === true ||
+            errorData?.message === "jwt expired"
+          ) {
+            handleSessionExpired();
+          } else {
+            setUserData(res?.data);
+          }
+        })
+
     }
+
   }, [isLogin]);
 
   const openAlertBox = (status, msg, options = {}) => {
@@ -263,6 +287,25 @@ function App() {
         </>
       )
     },
+    {
+      path: "/profile",
+      exact: true,
+      element: (
+        <>
+          <section className='main'>
+            <Header />
+            <div className='contentMain flex'>
+              <div className={`sidebarWrapper shrink-0 overflow-hidden transition-all duration-300 ${isSideBarOpen ? "w-[18%]" : "w-0"}`}>
+                <Sidebar />
+              </div>
+              <div className={`contentRight py-4! px-5! transition-all duration-300 ${isSideBarOpen === false ? 'w-[100%]' : 'w-[82%]'}`}>
+                <Profile />
+              </div>
+            </div>
+          </section>
+        </>
+      )
+    },
   ])
 
   const values = {
@@ -310,6 +353,7 @@ function App() {
             {isOpenFullScreenPanel?.model === "Add Home Slide" && <AddHomeSlide />}
             {isOpenFullScreenPanel?.model === "Add Category" && <AddCategory />}
             {isOpenFullScreenPanel?.model === "Add Sub Category" && <AddSubCategory />}
+            {isOpenFullScreenPanel?.model === "Add New Address" && <AddAddress />}
           </List>
         </Dialog>
 

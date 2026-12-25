@@ -16,7 +16,7 @@ const Dashboard = () => {
         <>
             <div className="w-full shadow-lg py-2! px-5! bg-gradient-to-r from-red-100 to-green-100 border border-[rgba(0,0,0,0.2)] flex items-center gap-8 mb-5! justify-between rounded-4xl">
                 <div className="info">
-                    <h1 className="text-[35px] font-bold leading-10 mb-3!">Good Morning,<br /> <span className="flex items-center gap-5">Cameron<FaHandsClapping className="text-[#2ccf86] text-[30px]" /></span></h1>
+                    <h1 className="text-[35px] font-bold leading-10 mb-3!">Good Morning,<br /> <span className="flex items-center gap-5">{context?.userData?.name}<FaHandsClapping className="text-[#2ccf86] text-[30px]" /></span></h1>
                     <p>Here's What happening on your store today. See the statistics at onec.</p>
                     <Button className="btn-blue capitalize! mt-7! gap-2" onClick={() => context.setIsOpenFullScreenPanel({
                         open: true,

@@ -161,7 +161,7 @@ const ForgetPassword = () => {
                 <br />
                 <div className="flex items-center justify-center gap-3">
                     <span>Don't want to reset ?</span>
-                    <Link to={"forget-password"} className="text-[15px] font-[700] text-blue-500 hover:underline hover:text-gray-500">Sign In</Link>
+                    <Link to={"/login"} className="text-[15px] font-[700] text-blue-500 hover:underline hover:text-gray-500">login In</Link>
                 </div>
             </div>
         </section>

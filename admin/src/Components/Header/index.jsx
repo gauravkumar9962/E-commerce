@@ -13,6 +13,8 @@ import { MyContext } from '../../App';
 import { RiMenu2Line } from "react-icons/ri";
 import { Link } from "react-router-dom";
 import { fetchDataFromApi } from "../../utils/api";
+import { useEffect } from "react";
+import { FaRegUser } from "react-icons/fa";
 
 const StyledBadge = styled(Badge)(({ theme }) => ({
     "& .MuiBadge-badge": {
@@ -27,6 +29,7 @@ const Header = () => {
 
     const [anchorMyAcc, setAnchorMyAcc] = useState(null);
     const openMyAcc = Boolean(anchorMyAcc);
+    const [previews, setPreviews] = useState([]);
     const handleClickMyAcc = (event) => {
         setAnchorMyAcc(event.currentTarget);
     };
@@ -35,6 +38,14 @@ const Header = () => {
     };
 
     const context = useContext(MyContext);
+
+    useEffect(() => {
+        const userAvatar = [];
+        if (context?.userData?.avatar !== "" && context?.userData?.avatar !== undefined) {
+            userAvatar.push(context?.userData?.avatar);
+            setPreviews(userAvatar);
+        }
+    }, [context?.userData])
 
     const logout = () => {
         setAnchorMyAcc(null);
@@ -65,10 +76,21 @@ const Header = () => {
 
                 {
                     context.isLogin === true ? (
-                        <div className="relative">
-                            <div className="rounded-full w-[35px] h-[35px] overflow-hidden cursor-pointer" onClick={handleClickMyAcc}>
-                                <img src="https://i.pinimg.com/736x/12/4c/4c/124c4c22dec815e2c4305497d690636f.jpg" className="w-full h-full object-cover" />
-                            </div>
+                        <div className="relative flex items-center">
+                            <Button className="w-[40px]! h-[40px]! min-w-[40px]! rounded-full! overflow-hidden! cursor-pointer! border! border-black!" onClick={handleClickMyAcc}>
+                                <>
+                                    {
+                                        previews?.length !== 0 ? previews?.map((img, index) => {
+                                            return (
+                                                <img src={img}
+                                                    key={index}
+                                                    className="w-[40px]! h-[40px]! min-w-[40px]!  object-cover! rounded-full!" />
+                                            )
+                                        }) :
+                                            <FaRegUser className="text-black!"/>
+                                    }
+                                </>
+                            </Button>
 
                             <Menu
                                 anchorEl={anchorMyAcc}
@@ -109,9 +131,20 @@ const Header = () => {
                             >
                                 <MenuItem onClick={handleCloseMyAcc}>
                                     <div className="flex items-center gap-3">
-                                        <div className="rounded-full w-[35px] h-[35px] overflow-hidden cursor-pointer">
-                                            <img src="https://i.pinimg.com/736x/12/4c/4c/124c4c22dec815e2c4305497d690636f.jpg" className="w-full h-full object-cover" />
-                                        </div>
+                                        <Button className="w-[40px]! h-[40px]! min-w-[40px]! rounded-full! overflow-hidden! cursor-pointer! border! border-black!">
+                                            <>
+                                                {
+                                                    previews?.length !== 0 ? previews?.map((img, index) => {
+                                                        return (
+                                                            <img src={img}
+                                                                key={index}
+                                                                className="w-[40px] h-[40px] min-w-[40px] object-cover! rounded-full!" />
+                                                        )
+                                                    }) :
+                                                        <FaRegUser className="text-black!"/>
+                                                }
+                                            </>
+                                        </Button>
                                         <div className="info">
                                             <h3 className="text-[15px] font-[500] font-bold leading-5">{context?.userData?.name}</h3>
                                             <p className="text-[13px] font-[400]">{context?.userData?.email}</p>
@@ -121,9 +154,11 @@ const Header = () => {
 
                                 <Divider />
 
+                                <Link to={"/profile"}>
                                 <MenuItem onClick={handleCloseMyAcc} className="flex items-center gap-3">
                                     <LuUserRound /><span className="text-[14px]">Profile</span>
                                 </MenuItem>
+                                </Link>
 
                                 <MenuItem onClick={logout} className="flex items-center gap-3">
                                     <AiOutlineLogout /><span className="text-[14px]">Logout</span>

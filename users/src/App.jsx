@@ -2,7 +2,7 @@ import { createContext, useState, React, useEffect } from 'react'
 import './App.css'
 import Header from './component/Header'
 import Footer from './component/Footer'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import Home from './Pages/Home'
 import ProductListing from './Pages/ProductListing'
 import ProductDetails from './Pages/ProductDetails'
@@ -48,23 +48,37 @@ function App() {
   useEffect(() => {
     const token = localStorage.getItem('accessToken');
 
-    if (token && token !== "undefined" && token !== "null") {
-      setIsLogin(true);
-      fetchDataFromApi(`/api/user/user-details`).then((res) => {
-        if (res?.error === true) {
-          // Clear storage if the token is expired or invalid
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          setIsLogin(false);
-        } else {
-          setUserData(res?.data);
-        }
-      });
-    } else {
+    const handleSessionExpired = () => {
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       setIsLogin(false);
+      setUserData(null);
+      openAlertBox("error", "Your session is over, please login again");
+
+      setTimeout(() => {
+        window.location.href = "/login";
+      }, 1500); // gives the alert time to show before redirecting
+    };
+
+    if (token && token !== "undefined" && token !== "null" && token !== "") {
+      setIsLogin(true);
+
+      fetchDataFromApi(`/api/user/user-details`)
+        .then((res) => {
+          const errorData = res?.response?.data || res;
+
+          if (
+            errorData?.error === true ||
+            errorData?.message === "jwt expired"
+          ) {
+            handleSessionExpired();
+          } else {
+            setUserData(res?.data);
+          }
+        })
+
     }
+
   }, [isLogin]);
 
 

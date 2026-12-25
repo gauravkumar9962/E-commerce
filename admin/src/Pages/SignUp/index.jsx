@@ -77,6 +77,7 @@ const SignUp = () => {
                     password: ""
                 });
                 history("/verify-account");
+                localStorage.removeItem("actionTypeF");
             } else {
                 context.openAlertBox("error", res?.message);
             }

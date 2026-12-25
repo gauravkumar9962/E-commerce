@@ -29,13 +29,16 @@ const VerifyAccount = () => {
             }).then((res) => {
                 if (res?.error === false) {
                     context.openAlertBox("success", res?.message);
-                    localStorage.removeItem("userEmail");
                     history("/login")
                 } else {
                     context.openAlertBox("error", res?.message)
                 }
+                if (res?.error === false) {
+                    localStorage.removeItem("userEmail");
+                    localStorage.removeItem("actionTypeR");
+                }
             })
-            localStorage.removeItem("actionTypeR");
+
         }
 
         else if (actionTypeF === "forget-password") {
@@ -49,8 +52,11 @@ const VerifyAccount = () => {
                 } else {
                     context.openAlertBox("error", res?.message)
                 }
+                if (res?.error === false) {
+                    localStorage.removeItem("actionTypeF");
+                }
             })
-            localStorage.removeItem("actionTypeF");
+
         }
     }
 
